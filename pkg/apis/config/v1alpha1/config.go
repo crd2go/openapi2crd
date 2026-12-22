@@ -85,6 +85,7 @@ type PropertyMapping struct {
 	Path       PropertyPath `json:"path,omitempty"`
 	Filters    Filters      `json:"filters,omitempty"`
 	References []Reference  `json:"references,omitempty"`
+	Extensions []Extension  `json:"extensions,omitempty"`
 }
 
 type Extension struct {

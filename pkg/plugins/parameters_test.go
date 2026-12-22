@@ -176,6 +176,34 @@ func TestParameterProcess(t *testing.T) {
 	}
 }
 
+func TestParameterProcessPreservesAndDeduplicatesValidations(t *testing.T) {
+	request := groupMappingRequest(
+		t,
+		groupBaseCRDWithMajorVersion(t),
+		entryInitialExtensionsSchema(t),
+		func(input converter.PropertyConvertInput) *apiextensions.JSONSchemaProps {
+			if input.Path[len(input.Path)-1] == "projectOwnerId" {
+				return &apiextensions.JSONSchemaProps{
+					XValidations: apiextensions.ValidationRules{{Rule: "self != ''", Message: "configured rule"}},
+				}
+			}
+			return &apiextensions.JSONSchemaProps{
+				XValidations: apiextensions.ValidationRules{{Rule: "self == oldSelf", Message: "configured immutability message"}},
+			}
+		},
+	)
+
+	assert.NoError(t, (&Parameters{}).Process(request))
+	versionSpec := request.CRD.Spec.Validation.OpenAPIV3Schema.Properties["spec"].Properties[request.MappingConfig.MajorVersion]
+	assert.Equal(t, apiextensions.ValidationRules{
+		{Rule: "self != ''", Message: "configured rule"},
+		{Rule: "self == oldSelf", Message: "projectOwnerId cannot be modified after creation"},
+	}, versionSpec.Properties["projectOwnerId"].XValidations)
+	assert.Equal(t, apiextensions.ValidationRules{
+		{Rule: "self == oldSelf", Message: "configured immutability message"},
+	}, versionSpec.Properties["test"].XValidations)
+}
+
 func groupMappingRequest(
 	t *testing.T,
 	crd *apiextensions.CustomResourceDefinition,
@@ -397,12 +425,6 @@ func parameterConverterMock(t *testing.T) converterFuncMock {
 		return &apiextensions.JSONSchemaProps{
 			Description: "Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user to whom to grant the Project Owner role on the specified project. If you set this parameter, it overrides the default value of the oldest Organization Owner.",
 			Type:        "object",
-			XValidations: apiextensions.ValidationRules{
-				{
-					Rule:    "self == oldSelf",
-					Message: "projectOwnerId cannot be modified after creation",
-				},
-			},
 		}
 	}
 }

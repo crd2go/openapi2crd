@@ -42,6 +42,8 @@ type PropertyProcessorRequest struct {
 	OpenAPISchema    *openapi3.Schema
 	ExtensionsSchema *openapi3.SchemaRef
 	Path             []string
+	// InSchemaFragment indicates that the property is an unnamed fragment inheriting its parent's path.
+	InSchemaFragment bool
 }
 
 type ExtensionProcessorRequest struct {
@@ -53,6 +55,10 @@ type ExtensionProcessorRequest struct {
 type Plugin[R any] interface {
 	Name() string
 	Process(request R) error
+}
+
+type MappingValidator interface {
+	ValidateMapping(request *MappingProcessorRequest) error
 }
 
 type CRDPlugin = Plugin[*CRDProcessorRequest]
@@ -71,5 +77,6 @@ var _ PropertyPlugin = &ReadOnlyProperties{}
 var _ PropertyPlugin = &ReadWriteProperties{}
 var _ PropertyPlugin = &SensitiveProperties{}
 var _ PropertyPlugin = &SkippedProperties{}
+var _ PropertyPlugin = &Extensions{}
 var _ ExtensionPlugin = &AtlasSdkVersionPlugin{}
 var _ ExtensionPlugin = &ReferenceExtensions{}

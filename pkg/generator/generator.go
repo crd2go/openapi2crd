@@ -82,18 +82,25 @@ func (g *Generator) Generate(ctx context.Context, crdConfig *v1alpha1.CRDConfig)
 			return nil, fmt.Errorf("error loading OpenAPI spec %q: %w", def.Name, err)
 		}
 
+		mappingReq := &plugins.MappingProcessorRequest{
+			CRD:              crd,
+			MappingConfig:    &mapping,
+			OpenAPISpec:      openAPISpec,
+			ExtensionsSchema: extensionsSchema,
+			Converter:        g,
+		}
 		for _, p := range g.pluginSet.Mapping {
-			err = p.Process(
-				&plugins.MappingProcessorRequest{
-					CRD:              crd,
-					MappingConfig:    &mapping,
-					OpenAPISpec:      openAPISpec,
-					ExtensionsSchema: extensionsSchema,
-					Converter:        g,
-				},
-			)
+			err = p.Process(mappingReq)
 			if err != nil {
 				return nil, fmt.Errorf("error processing mapping plugin %s: %w", p.Name(), err)
+			}
+		}
+
+		for _, p := range g.pluginSet.Property {
+			if validator, ok := p.(plugins.MappingValidator); ok {
+				if err := validator.ValidateMapping(mappingReq); err != nil {
+					return nil, fmt.Errorf("error validating property plugin %s for major version %q: %w", p.Name(), mapping.MajorVersion, err)
+				}
 			}
 		}
 
