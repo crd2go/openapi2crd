@@ -77,6 +77,7 @@ spec:
         - skipped_properties
         - read_only_properties
         - read_write_properties
+        - extensions
         - references
         - reference_extensions
         - mutual_exclusive_major_versions
@@ -151,6 +152,22 @@ Applied independently to `entry` and `status` blocks:
 | `readWriteOnly: true` | Keep only properties **not** marked `readOnly` |
 | `sensitiveProperties` | JSONPath list — these fields are annotated as sensitive (e.g. for secret injection) |
 
+### Field extensions
+
+The opt-in `extensions` property plugin adds `x-kubernetes-validations` rules to fields selected by a mapping block. Paths are bare and relative to the selected `entry`, `status`, or `parameters` block: use `settings.clusterName` for a nested field, without a `$` prefix. Wildcard and bracket paths are not supported. Generation fails if a configured target is absent or filtered out. A field-scoped transition rule compares values only when both the current and previous values are present.
+
+For example, this adds an immutability rule to `clusterName` in `MongosTopologyCreateRequest`:
+
+```yaml
+entry:
+  schema: MongosTopologyCreateRequest
+  extensions:
+    - property: clusterName
+      x-kubernetes-validations:
+        - rule: self == oldSelf
+          message: clusterName cannot be changed after creation
+```
+
 ### References
 
 A reference replaces a scalar parameter field with a typed Kubernetes object reference. The operator can then resolve the actual value from the referenced resource's status at runtime.
@@ -201,6 +218,7 @@ Plugins are run in the order listed in the plugin set. They fall into four categ
 | `read_write_properties` | Marks properties as read-write |
 | `sensitive_properties` | Annotates sensitive fields; used by downstream tooling to wire Kubernetes Secrets |
 | `skipped_properties` | Removes properties matched by the `skipProperties` filter |
+| `extensions` | Adds configured `x-kubernetes-validations` rules to matching fields |
 
 **Extension-level**
 

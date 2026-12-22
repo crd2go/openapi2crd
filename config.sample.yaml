@@ -32,6 +32,7 @@ spec:
         - skipped_properties
         - read_only_properties
         - read_write_properties
+        - extensions
         - references
         - reference_extensions
         - mutual_exclusive_major_versions
@@ -84,6 +85,12 @@ spec:
             schema: "Group"
             filters:
               readWriteOnly: true
+            # Optional field-scoped validation example:
+            # extensions:
+            #   - property: name
+            #     x-kubernetes-validations:
+            #       - rule: self == oldSelf
+            #         message: name cannot be changed after creation
           status:
             schema: "Group"
             filters:

@@ -22,6 +22,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
+	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 
 	configv1alpha1 "github.com/crd2go/openapi2crd/pkg/apis/config/v1alpha1"
 	"github.com/crd2go/openapi2crd/pkg/converter"
@@ -278,6 +279,52 @@ func TestGeneratorConvertRecursiveSchemas(t *testing.T) {
 		assert.Nil(t, p.Properties["b"].Properties["d"].XPreserveUnknownFields)
 		assert.Nil(t, p.Properties["c"].Properties["d"].XPreserveUnknownFields)
 	})
+}
+
+func TestExtensionsDoNotApplyToSchemaFragments(t *testing.T) {
+	rule := apiextensionsv1.ValidationRule{Rule: "self == oldSelf", Message: "keep unchanged"}
+	propertyConfig := &configv1alpha1.PropertyMapping{Extensions: []configv1alpha1.Extension{
+		{Property: "attributes", XKubernetesValidations: apiextensionsv1.ValidationRules{rule}},
+		{Property: "choice", XKubernetesValidations: apiextensionsv1.ValidationRules{rule}},
+	}}
+	schema := &openapi3.SchemaRef{Value: &openapi3.Schema{
+		Type: &openapi3.Types{"object"},
+		Properties: map[string]*openapi3.SchemaRef{
+			"attributes": {Value: &openapi3.Schema{
+				Type: &openapi3.Types{"object"},
+				AdditionalProperties: openapi3.AdditionalProperties{Schema: &openapi3.SchemaRef{
+					Value: &openapi3.Schema{Type: &openapi3.Types{"string"}},
+				}},
+			}},
+			"choice": {Value: &openapi3.Schema{
+				AnyOf: openapi3.SchemaRefs{
+					{Value: &openapi3.Schema{Type: &openapi3.Types{"string"}}},
+					{Value: &openapi3.Schema{Type: &openapi3.Types{"integer"}}},
+				},
+			}},
+		},
+	}}
+
+	g := &Generator{pluginSet: &plugins.Set{Property: []plugins.PropertyPlugin{&plugins.Extensions{}}}}
+	converted := g.Convert(converter.NewPropertyConvertInput(
+		schema,
+		openapi3.NewSchemaRef("", openapi3.NewSchema()),
+		propertyConfig,
+		[]string{"$"},
+	))
+	if !assert.NotNil(t, converted) {
+		return
+	}
+
+	attributes := converted.Properties["attributes"]
+	assert.Len(t, attributes.XValidations, 1)
+	assert.Empty(t, attributes.AdditionalProperties.Schema.XValidations)
+
+	choice := converted.Properties["choice"]
+	assert.Len(t, choice.XValidations, 1)
+	for _, branch := range choice.AnyOf {
+		assert.Empty(t, branch.XValidations)
+	}
 }
 
 func regularSchemaRef() *openapi3.SchemaRef {

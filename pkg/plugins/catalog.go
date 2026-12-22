@@ -146,6 +146,7 @@ func NewCatalog() *Catalog {
 			"print_conditions":       &PrintConditions{},
 		},
 		property: map[string]PropertyPlugin{
+			"extensions":            &Extensions{},
 			"sensitive_properties":  &SensitiveProperties{},
 			"skipped_properties":    &SkippedProperties{},
 			"read_only_properties":  &ReadOnlyProperties{},

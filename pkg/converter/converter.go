@@ -28,7 +28,9 @@ type PropertyConvertInput struct {
 	PropertyConfig      *configv1alpha1.PropertyMapping
 	Depth               int
 	Path                []string
-	Visited             map[*openapi3.Schema]struct{}
+	// InSchemaFragment is true for unnamed schema fragments that inherit a parent path.
+	InSchemaFragment bool
+	Visited          map[*openapi3.Schema]struct{}
 }
 
 // NewPropertyConvertInput creates a PropertyConvertInput with an initialized
@@ -59,8 +61,15 @@ func (p PropertyConvertInput) Child(schema *openapi3.SchemaRef, extensionsSchema
 		PropertyConfig:      p.PropertyConfig,
 		Depth:               depth,
 		Path:                path,
+		InSchemaFragment:    p.InSchemaFragment,
 		Visited:             p.Visited,
 	}
+}
+
+// AsSchemaFragment marks the derived conversion context as an unnamed schema fragment.
+func (p PropertyConvertInput) AsSchemaFragment() PropertyConvertInput {
+	p.InSchemaFragment = true
+	return p
 }
 
 type Converter interface {

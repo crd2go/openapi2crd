@@ -77,11 +77,18 @@ func (p *Parameters) Process(req *MappingProcessorRequest) error {
 				}
 
 				props.Description = param.Value.Description
-				props.XValidations = apiextensions.ValidationRules{
-					{
+				hasImmutabilityRule := false
+				for _, rule := range props.XValidations {
+					if rule.Rule == "self == oldSelf" {
+						hasImmutabilityRule = true
+						break
+					}
+				}
+				if !hasImmutabilityRule {
+					props.XValidations = append(props.XValidations, apiextensions.ValidationRule{
 						Rule:    "self == oldSelf",
 						Message: fmt.Sprintf("%s cannot be modified after creation", param.Value.Name),
-					},
+					})
 				}
 				majorVersionSpec.Properties[param.Value.Name] = *props
 

@@ -89,15 +89,15 @@ func (g *Generator) Convert(input converter.PropertyConvertInput) *apiextensions
 		Items: g.convertPropertyOrArray(
 			input.Child(propertySchema.Items, extensionSchemaRef, input.Depth, append(input.Path, "[*]")),
 		),
-		AllOf: g.convertPropertySlice(propertySchema.AllOf, input),
-		OneOf: g.convertPropertySlice(propertySchema.OneOf, input),
-		AnyOf: g.convertPropertySlice(propertySchema.AnyOf, input),
+		AllOf: g.convertPropertySlice(propertySchema.AllOf, input.AsSchemaFragment()),
+		OneOf: g.convertPropertySlice(propertySchema.OneOf, input.AsSchemaFragment()),
+		AnyOf: g.convertPropertySlice(propertySchema.AnyOf, input.AsSchemaFragment()),
 		Not: g.Convert(
-			input.Child(propertySchema.Not, extensionSchemaRef, input.Depth+1, input.Path),
+			input.Child(propertySchema.Not, extensionSchemaRef, input.Depth+1, input.Path).AsSchemaFragment(),
 		),
 		Properties: g.convertPropertyMap(propertySchema.Properties, input),
 		AdditionalProperties: g.convertPropertyOrBool(
-			input.Child(propertySchema.AdditionalProperties.Schema, extensionSchemaRef, input.Depth, input.Path),
+			input.Child(propertySchema.AdditionalProperties.Schema, extensionSchemaRef, input.Depth, input.Path).AsSchemaFragment(),
 		),
 		Example: &example,
 	}
@@ -109,6 +109,7 @@ func (g *Generator) Convert(input converter.PropertyConvertInput) *apiextensions
 			OpenAPISchema:    propertySchema,
 			ExtensionsSchema: extensionSchemaRef,
 			Path:             input.Path,
+			InSchemaFragment: input.InSchemaFragment,
 		}
 		err := p.Process(req)
 		// Currently, property plugins are not expected to return an error.
