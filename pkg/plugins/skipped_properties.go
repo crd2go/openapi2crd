@@ -60,11 +60,5 @@ func (p *SkippedProperties) Process(req *PropertyProcessorRequest) error {
 func isSkippedField(path []string, mapping *configv1alpha1.PropertyMapping) bool {
 	p := jsonPath(path)
 
-	for _, skippedField := range mapping.Filters.SkipProperties {
-		if skippedField == p {
-			return true
-		}
-	}
-
-	return false
+	return slices.Contains(mapping.Filters.SkipProperties, p)
 }

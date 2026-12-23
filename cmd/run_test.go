@@ -23,6 +23,7 @@ import (
 	"github.com/spf13/afero"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	apiextensions "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
@@ -96,13 +97,13 @@ func TestRunOpenapi2crdCELValidation(t *testing.T) {
 
 	data, err := afero.ReadFile(fs, outputPath)
 	require.NoError(t, err)
-	var crd apiextensionsv1.CustomResourceDefinition
+	var crd v1.CustomResourceDefinition
 	require.NoError(t, yaml.Unmarshal(data, &crd))
 
 	rootSchema := crd.Spec.Versions[0].Schema.OpenAPIV3Schema
 	entry := rootSchema.Properties["spec"].Properties["v1"].Properties["entry"]
 	name := entry.Properties["name"]
-	assert.Equal(t, apiextensionsv1.ValidationRules{{
+	assert.Equal(t, v1.ValidationRules{{
 		Rule:    "self == oldSelf",
 		Message: "name cannot be changed after creation",
 	}}, name.XValidations)
@@ -113,15 +114,15 @@ func TestRunOpenapi2crdCELValidation(t *testing.T) {
 	structuralSchema, err := schema.NewStructural(&internalSchema)
 	require.NoError(t, err)
 	validator := cel.NewValidator(structuralSchema, true, 100000)
-	create := map[string]interface{}{"spec": map[string]interface{}{"v1": map[string]interface{}{"entry": map[string]interface{}{"name": "before"}}}}
+	create := map[string]any{"spec": map[string]any{"v1": map[string]any{"entry": map[string]any{"name": "before"}}}}
 	createErrors, _ := validator.Validate(context.Background(), field.NewPath("resource"), structuralSchema, create, nil, 1000000)
 	assert.Empty(t, createErrors)
 
-	unchanged := map[string]interface{}{"spec": map[string]interface{}{"v1": map[string]interface{}{"entry": map[string]interface{}{"name": "before"}}}}
+	unchanged := map[string]any{"spec": map[string]any{"v1": map[string]any{"entry": map[string]any{"name": "before"}}}}
 	unchangedErrors, _ := validator.Validate(context.Background(), field.NewPath("resource"), structuralSchema, unchanged, create, 1000000)
 	assert.Empty(t, unchangedErrors)
 
-	changed := map[string]interface{}{"spec": map[string]interface{}{"v1": map[string]interface{}{"entry": map[string]interface{}{"name": "after"}}}}
+	changed := map[string]any{"spec": map[string]any{"v1": map[string]any{"entry": map[string]any{"name": "after"}}}}
 	changedErrors, _ := validator.Validate(context.Background(), field.NewPath("resource"), structuralSchema, changed, create, 1000000)
 	require.NotEmpty(t, changedErrors)
 	assert.Contains(t, changedErrors.ToAggregate().Error(), "name cannot be changed after creation")

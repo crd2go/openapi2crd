@@ -22,7 +22,6 @@ import (
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"k8s.io/utils/ptr"
 
 	configv1alpha1 "github.com/crd2go/openapi2crd/pkg/apis/config/v1alpha1"
 )
@@ -190,9 +189,7 @@ func groupBaseCRD(t *testing.T) *apiextensions.CustomResourceDefinition {
 	t.Helper()
 
 	return &apiextensions.CustomResourceDefinition{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "groups.atlas.generated.mongodb.com",
-		},
+		Name: "groups.atlas.generated.mongodb.com",
 		Spec: apiextensions.CustomResourceDefinitionSpec{
 			Group: "atlas.generated.mongodb.com",
 			Names: apiextensions.CustomResourceDefinitionNames{
@@ -211,7 +208,7 @@ func groupBaseCRD(t *testing.T) *apiextensions.CustomResourceDefinition {
 					Storage: true,
 				},
 			},
-			PreserveUnknownFields: ptr.To(false),
+			PreserveUnknownFields: new(false),
 			Validation: &apiextensions.CustomResourceValidation{
 				OpenAPIV3Schema: &apiextensions.JSONSchemaProps{
 					Type:        "object",
@@ -263,7 +260,7 @@ func groupBaseCRD(t *testing.T) *apiextensions.CustomResourceDefinition {
 										},
 									},
 									XListMapKeys: []string{"type"},
-									XListType:    ptr.To("map"),
+									XListType:    new("map"),
 								},
 							},
 						},

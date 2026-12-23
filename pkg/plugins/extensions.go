@@ -24,6 +24,7 @@ import (
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 
 	configv1alpha1 "github.com/crd2go/openapi2crd/pkg/apis/config/v1alpha1"
+	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 )
 
 // Extensions adds configured CEL validations to matching CRD schema properties.
@@ -167,7 +168,7 @@ func findSchemaProperty(schema *apiextensions.JSONSchemaProps, path []string) *a
 	return schema
 }
 
-func convertExtensionValidationRules(rules apiextensionsv1.ValidationRules) (apiextensions.ValidationRules, error) {
+func convertExtensionValidationRules(rules v1.ValidationRules) (apiextensions.ValidationRules, error) {
 	converted := make(apiextensions.ValidationRules, len(rules))
 	for i := range rules {
 		if err := apiextensionsv1.Convert_v1_ValidationRule_To_apiextensions_ValidationRule(&rules[i], &converted[i], nil); err != nil {

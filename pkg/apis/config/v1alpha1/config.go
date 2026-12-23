@@ -16,7 +16,7 @@
 package v1alpha1
 
 import (
-	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -46,7 +46,7 @@ type OpenAPIDefinition struct {
 }
 
 type CRDConfig struct {
-	GVK        metav1.GroupVersionKind `json:"gvk,omitempty"`
+	GVK        metav1.GroupVersionKind `json:"gvk"`
 	Categories []string                `json:"categories,omitempty"`
 	Mappings   []CRDMapping            `json:"mappings,omitempty"`
 	ShortNames []string                `json:"shortNames,omitempty"`
@@ -54,22 +54,22 @@ type CRDConfig struct {
 }
 
 type CRDMapping struct {
-	OpenAPIRef        LocalObjectReference `json:"openAPIRef,omitempty"`
+	OpenAPIRef        LocalObjectReference `json:"openAPIRef"`
 	MajorVersion      string               `json:"majorVersion,omitempty"`
-	ParametersMapping PropertyMapping      `json:"parameters,omitempty"`
-	EntryMapping      PropertyMapping      `json:"entry,omitempty"`
-	StatusMapping     PropertyMapping      `json:"status,omitempty"`
+	ParametersMapping PropertyMapping      `json:"parameters"`
+	EntryMapping      PropertyMapping      `json:"entry"`
+	StatusMapping     PropertyMapping      `json:"status"`
 	Extensions        []Extension          `json:"extensions,omitempty"`
 }
 
 type Reference struct {
 	Name     string `json:"name,omitempty"`     // Name of the reference
 	Property string `json:"property,omitempty"` // The OpenAPI property to map to
-	Target   Target `json:"target,omitempty"`   // The target CRD to map to
+	Target   Target `json:"target"`             // The target CRD to map to
 }
 
 type Target struct {
-	Type       Type     `json:"type,omitempty"`       // The GroupVersionResource of the target CRD.
+	Type       Type     `json:"type"`                 // The GroupVersionResource of the target CRD.
 	Properties []string `json:"properties,omitempty"` // The target CRD properties to map to.
 }
 
@@ -82,15 +82,15 @@ type Type struct {
 
 type PropertyMapping struct {
 	Schema     string       `json:"schema,omitempty"`
-	Path       PropertyPath `json:"path,omitempty"`
-	Filters    Filters      `json:"filters,omitempty"`
+	Path       PropertyPath `json:"path"`
+	Filters    Filters      `json:"filters"`
 	References []Reference  `json:"references,omitempty"`
 	Extensions []Extension  `json:"extensions,omitempty"`
 }
 
 type Extension struct {
-	Property               string                          `json:"property,omitempty"`
-	XKubernetesValidations apiextensionsv1.ValidationRules `json:"x-kubernetes-validations,omitempty"`
+	Property               string             `json:"property,omitempty"`
+	XKubernetesValidations v1.ValidationRules `json:"x-kubernetes-validations,omitempty"`
 }
 
 type XOpenAPIMapping struct {
@@ -108,7 +108,7 @@ type XKubernetesMapping struct {
 type PropertyPath struct {
 	Name        string      `json:"name,omitempty"`
 	Verb        string      `json:"verb,omitempty"`
-	RequestBody RequestBody `json:"requestBody,omitempty"`
+	RequestBody RequestBody `json:"requestBody"`
 }
 
 type RequestBody struct {

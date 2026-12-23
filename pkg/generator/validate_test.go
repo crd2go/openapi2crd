@@ -21,7 +21,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestValidateCRD(t *testing.T) {
@@ -31,9 +30,7 @@ func TestValidateCRD(t *testing.T) {
 	}{
 		"valid CRD": {
 			crd: &apiextensions.CustomResourceDefinition{
-				ObjectMeta: v1.ObjectMeta{
-					Name: "examples.test.com",
-				},
+				Name: "examples.test.com",
 				Spec: apiextensions.CustomResourceDefinitionSpec{
 					Group: "test.com",
 					Names: apiextensions.CustomResourceDefinitionNames{
@@ -64,9 +61,7 @@ func TestValidateCRD(t *testing.T) {
 		"invalid CRD": {
 			wantErr: "must be spec.names.plural",
 			crd: &apiextensions.CustomResourceDefinition{
-				ObjectMeta: v1.ObjectMeta{
-					Name: "examples.test.com",
-				},
+				Name: "examples.test.com",
 				Spec: apiextensions.CustomResourceDefinitionSpec{
 					Group: "test.com",
 					Names: apiextensions.CustomResourceDefinitionNames{

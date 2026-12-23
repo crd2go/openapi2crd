@@ -22,11 +22,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 
 	configv1alpha1 "github.com/crd2go/openapi2crd/pkg/apis/config/v1alpha1"
 	"github.com/crd2go/openapi2crd/pkg/converter"
 	"github.com/crd2go/openapi2crd/pkg/plugins"
+	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 )
 
 func TestGeneratorConvert(t *testing.T) {
@@ -282,10 +282,10 @@ func TestGeneratorConvertRecursiveSchemas(t *testing.T) {
 }
 
 func TestExtensionsDoNotApplyToSchemaFragments(t *testing.T) {
-	rule := apiextensionsv1.ValidationRule{Rule: "self == oldSelf", Message: "keep unchanged"}
+	rule := v1.ValidationRule{Rule: "self == oldSelf", Message: "keep unchanged"}
 	propertyConfig := &configv1alpha1.PropertyMapping{Extensions: []configv1alpha1.Extension{
-		{Property: "attributes", XKubernetesValidations: apiextensionsv1.ValidationRules{rule}},
-		{Property: "choice", XKubernetesValidations: apiextensionsv1.ValidationRules{rule}},
+		{Property: "attributes", XKubernetesValidations: v1.ValidationRules{rule}},
+		{Property: "choice", XKubernetesValidations: v1.ValidationRules{rule}},
 	}}
 	schema := &openapi3.SchemaRef{Value: &openapi3.Schema{
 		Type: &openapi3.Types{"object"},

@@ -23,7 +23,6 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/stretchr/testify/assert"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	"k8s.io/utils/ptr"
 
 	configv1alpha1 "github.com/crd2go/openapi2crd/pkg/apis/config/v1alpha1"
 	"github.com/crd2go/openapi2crd/pkg/converter"
@@ -290,7 +289,7 @@ func groupMappingRequest(
 							Responses: openapi3.NewResponses(
 								openapi3.WithStatus(200, &openapi3.ResponseRef{
 									Value: &openapi3.Response{
-										Description: ptr.To("OK"),
+										Description: new("OK"),
 										Content: openapi3.Content{
 											"application/vnd.atlas.2025-03-12+json": &openapi3.MediaType{
 												Schema: &openapi3.SchemaRef{

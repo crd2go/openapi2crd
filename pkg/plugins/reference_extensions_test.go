@@ -33,7 +33,7 @@ func TestReferenceMetadataName(t *testing.T) {
 func TestReferenceMetadataProcess(t *testing.T) {
 	tests := map[string]struct {
 		request            *ExtensionProcessorRequest
-		expectedExtensions map[string]interface{}
+		expectedExtensions map[string]any
 		expectedErr        error
 		refName            string
 		isEntryRef         bool
@@ -106,9 +106,9 @@ func TestReferenceMetadataProcess(t *testing.T) {
 					},
 				},
 			},
-			expectedExtensions: map[string]interface{}{
-				"x-kubernetes-mapping": map[string]interface{}{
-					"type": map[string]interface{}{
+			expectedExtensions: map[string]any{
+				"x-kubernetes-mapping": map[string]any{
+					"type": map[string]any{
 						"kind":     "MyKind",
 						"group":    "mygroup.example.com",
 						"version":  "v1",
@@ -119,7 +119,7 @@ func TestReferenceMetadataProcess(t *testing.T) {
 						"status.id",
 					},
 				},
-				"x-openapi-mapping": map[string]interface{}{
+				"x-openapi-mapping": map[string]any{
 					"property": "spec.myRef",
 				},
 			},
@@ -219,9 +219,9 @@ func TestReferenceMetadataProcess(t *testing.T) {
 					},
 				},
 			},
-			expectedExtensions: map[string]interface{}{
-				"x-kubernetes-mapping": map[string]interface{}{
-					"type": map[string]interface{}{
+			expectedExtensions: map[string]any{
+				"x-kubernetes-mapping": map[string]any{
+					"type": map[string]any{
 						"kind":     "Cluster",
 						"group":    "atlas.generated.mongodb.com",
 						"version":  "v1",
@@ -232,7 +232,7 @@ func TestReferenceMetadataProcess(t *testing.T) {
 						"status.name",
 					},
 				},
-				"x-openapi-mapping": map[string]interface{}{
+				"x-openapi-mapping": map[string]any{
 					"property": "spec.clusterName",
 				},
 			},

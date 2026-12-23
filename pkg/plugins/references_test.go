@@ -21,8 +21,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/utils/ptr"
 
 	configv1alpha1 "github.com/crd2go/openapi2crd/pkg/apis/config/v1alpha1"
 )
@@ -118,9 +116,7 @@ func dataFederationCRD(t *testing.T) *apiextensions.CustomResourceDefinition {
 	t.Helper()
 
 	return &apiextensions.CustomResourceDefinition{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "datafederations.atlas.generated.mongodb.com",
-		},
+		Name: "datafederations.atlas.generated.mongodb.com",
 		Spec: apiextensions.CustomResourceDefinitionSpec{
 			Group: "atlas.generated.mongodb.com",
 			Names: apiextensions.CustomResourceDefinitionNames{
@@ -138,7 +134,7 @@ func dataFederationCRD(t *testing.T) *apiextensions.CustomResourceDefinition {
 					Storage: true,
 				},
 			},
-			PreserveUnknownFields: ptr.To(false),
+			PreserveUnknownFields: new(false),
 			Validation: &apiextensions.CustomResourceValidation{
 				OpenAPIV3Schema: &apiextensions.JSONSchemaProps{
 					Type:        "object",
@@ -196,7 +192,7 @@ func dataFederationCRD(t *testing.T) *apiextensions.CustomResourceDefinition {
 										},
 									},
 									XListMapKeys: []string{"type"},
-									XListType:    ptr.To("map"),
+									XListType:    new("map"),
 								},
 							},
 						},
@@ -252,9 +248,7 @@ func crdWithEntry(t *testing.T) *apiextensions.CustomResourceDefinition {
 	t.Helper()
 
 	return &apiextensions.CustomResourceDefinition{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "databaseusers.atlas.generated.mongodb.com",
-		},
+		Name: "databaseusers.atlas.generated.mongodb.com",
 		Spec: apiextensions.CustomResourceDefinitionSpec{
 			Group: "atlas.generated.mongodb.com",
 			Names: apiextensions.CustomResourceDefinitionNames{
@@ -272,7 +266,7 @@ func crdWithEntry(t *testing.T) *apiextensions.CustomResourceDefinition {
 					Storage: true,
 				},
 			},
-			PreserveUnknownFields: ptr.To(false),
+			PreserveUnknownFields: new(false),
 			Validation: &apiextensions.CustomResourceValidation{
 				OpenAPIV3Schema: &apiextensions.JSONSchemaProps{
 					Type:        "object",

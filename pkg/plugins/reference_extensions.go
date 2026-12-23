@@ -57,14 +57,14 @@ func (r *ReferenceExtensions) newMappingExtensions(ref configv1alpha1.Reference)
 	}
 
 	schema := openapi3.NewSchema()
-	schema.Extensions = map[string]interface{}{}
-	schema.Extensions["x-kubernetes-mapping"] = map[string]interface{}{
-		"type":         map[string]interface{}{"kind": ref.Target.Type.Kind, "group": ref.Target.Type.Group, "version": ref.Target.Type.Version, "resource": ref.Target.Type.Resource},
+	schema.Extensions = map[string]any{}
+	schema.Extensions["x-kubernetes-mapping"] = map[string]any{
+		"type":         map[string]any{"kind": ref.Target.Type.Kind, "group": ref.Target.Type.Group, "version": ref.Target.Type.Version, "resource": ref.Target.Type.Resource},
 		"nameSelector": ".name",
 		"properties":   ref.Target.Properties,
 	}
 
-	schema.Extensions["x-openapi-mapping"] = map[string]interface{}{
+	schema.Extensions["x-openapi-mapping"] = map[string]any{
 		"property": ref.Property,
 	}
 	schemaRef := openapi3.NewSchemaRef("", schema)

@@ -73,7 +73,7 @@ func (a *PackageResolver) resolvePackagePath(ctx context.Context, pkg, relPath s
 
 	// Slow path: singleflight deduplicates concurrent `go list` calls for the same package.
 	// Returns interface{} because singleflight has no generic API.
-	v, err, _ := a.group.Do(cacheKey, func() (interface{}, error) {
+	v, err, _ := a.group.Do(cacheKey, func() (any, error) {
 		pkgDir, err := getGoModulePath(ctx, pkg)
 		if err != nil {
 			return nil, fmt.Errorf("failed to load module path: %w", err)
@@ -110,8 +110,7 @@ func getGoModulePath(ctx context.Context, modulePath string) (string, error) {
 	output, err := cmd.Output()
 	if err != nil {
 		// Check if the error is due to the module not being found
-		var exitErr *exec.ExitError
-		if errors.As(err, &exitErr) {
+		if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
 			stderr := string(exitErr.Stderr)
 			if strings.Contains(stderr, "not a known module") || strings.Contains(stderr, "cannot find module") {
 				return "", fmt.Errorf("module '%s' not found or not a dependency of the current project", modulePath)

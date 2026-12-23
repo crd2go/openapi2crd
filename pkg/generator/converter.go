@@ -21,7 +21,6 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/stoewer/go-strcase"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	"k8s.io/utils/ptr"
 
 	"github.com/crd2go/openapi2crd/pkg/converter"
 	"github.com/crd2go/openapi2crd/pkg/plugins"
@@ -47,7 +46,7 @@ func (g *Generator) Convert(input converter.PropertyConvertInput) *apiextensions
 
 	if _, seen := input.Visited[propertySchema]; seen {
 		return &apiextensions.JSONSchemaProps{
-			XPreserveUnknownFields: ptr.To(true),
+			XPreserveUnknownFields: new(true),
 		}
 	}
 	// Mark this schema as visited for the duration of this call (DFS backtracking).
@@ -128,7 +127,7 @@ func (g *Generator) Convert(input converter.PropertyConvertInput) *apiextensions
 	}
 
 	if props.Type == "object" && props.Items == nil && len(props.Properties) == 0 && props.AdditionalProperties == nil {
-		props.XPreserveUnknownFields = ptr.To(true)
+		props.XPreserveUnknownFields = new(true)
 	}
 
 	// Apply custom transformations

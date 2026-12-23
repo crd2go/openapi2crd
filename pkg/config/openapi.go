@@ -63,7 +63,7 @@ func (a *KinOpenAPI) load(_ context.Context, path string) (*openapi3.T, error) {
 
 	// Slow path: singleflight deduplicates concurrent parses of the same spec.
 	// Returns interface{} because singleflight has no generic API.
-	v, err, _ := a.group.Do(path, func() (interface{}, error) {
+	v, err, _ := a.group.Do(path, func() (any, error) {
 		loader := &openapi3.Loader{
 			IsExternalRefsAllowed: true,
 		}
@@ -114,7 +114,7 @@ func (a *KinOpenAPI) loadFlattened(_ context.Context, path string) (*openapi3.T,
 	}
 	a.mu.Unlock()
 
-	v, err, _ := a.group.Do(cacheKey, func() (interface{}, error) {
+	v, err, _ := a.group.Do(cacheKey, func() (any, error) {
 		data, err := a.transform(path)
 		if err != nil {
 			return nil, fmt.Errorf("failed to transform the file %s: %w", path, err)
@@ -154,7 +154,7 @@ func (a *KinOpenAPI) transform(path string) ([]byte, error) {
 		return nil, fmt.Errorf("failed to read the file %s: %w", filePath, err)
 	}
 
-	result := make(map[string]interface{})
+	result := make(map[string]any)
 	err = yaml.Unmarshal(data, &result)
 	if err != nil {
 		return nil, fmt.Errorf("failed to unmarshal file %s: %w", filePath, err)
@@ -180,14 +180,14 @@ func isURI(path string) (*url.URL, bool) {
 	return nil, false
 }
 
-func removeXGenChangelog(m map[string]interface{}) {
+func removeXGenChangelog(m map[string]any) {
 	for key, val := range m {
 		if key == "x-xgen-changelog" {
 			delete(m, key)
 			continue
 		}
 		switch v := val.(type) {
-		case map[string]interface{}:
+		case map[string]any:
 			removeXGenChangelog(v)
 		}
 	}
