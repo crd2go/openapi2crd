@@ -17,6 +17,7 @@ package plugins
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	v1 "k8s.io/api/core/v1"
@@ -39,11 +40,11 @@ func (p *SensitiveProperties) Process(req *PropertyProcessorRequest) error {
 	req.Property.ID = req.Path[len(req.Path)-1] + "SecretRef"
 
 	if req.ExtensionsSchema.Value.Extensions == nil {
-		req.ExtensionsSchema.Value.Extensions = map[string]interface{}{}
+		req.ExtensionsSchema.Value.Extensions = map[string]any{}
 	}
 
-	req.ExtensionsSchema.Value.Extensions["x-kubernetes-mapping"] = map[string]interface{}{
-		"type": map[string]interface{}{
+	req.ExtensionsSchema.Value.Extensions["x-kubernetes-mapping"] = map[string]any{
+		"type": map[string]any{
 			"kind":     "Secret",
 			"resource": v1.ResourceSecrets,
 			"version":  "v1",
@@ -52,7 +53,7 @@ func (p *SensitiveProperties) Process(req *PropertyProcessorRequest) error {
 		"propertySelectors": []string{"$.data.#"},
 	}
 
-	req.ExtensionsSchema.Value.Extensions["x-openapi-mapping"] = map[string]interface{}{
+	req.ExtensionsSchema.Value.Extensions["x-openapi-mapping"] = map[string]any{
 		"property": "." + req.Path[len(req.Path)-1],
 		"type":     req.OpenAPISchema.Type,
 	}
@@ -83,13 +84,7 @@ func isSensitiveField(path []string, mapping *configv1alpha1.PropertyMapping) bo
 
 	p := jsonPath(path)
 
-	for _, sensitiveField := range mapping.Filters.SensitiveProperties {
-		if sensitiveField == p {
-			return true
-		}
-	}
-
-	return false
+	return slices.Contains(mapping.Filters.SensitiveProperties, p)
 }
 
 func jsonPath(path []string) string {

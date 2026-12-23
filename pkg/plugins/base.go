@@ -22,7 +22,6 @@ import (
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtimeschema "k8s.io/apimachinery/pkg/runtime/schema"
-	"k8s.io/utils/ptr"
 
 	configv1alpha1 "github.com/crd2go/openapi2crd/pkg/apis/config/v1alpha1"
 )
@@ -57,7 +56,7 @@ func (p *Base) Process(req *CRDProcessorRequest) error {
 				Storage: true,
 			},
 		},
-		PreserveUnknownFields: ptr.To(false),
+		PreserveUnknownFields: new(false),
 		Validation: &apiextensions.CustomResourceValidation{
 			OpenAPIV3Schema: &apiextensions.JSONSchemaProps{
 				Type:        "object",
@@ -102,7 +101,7 @@ At most one versioned spec can be specified. More info: https://git.k8s.io/commu
 		XListMapKeys: []string{
 			"type",
 		},
-		XListType: ptr.To("map"),
+		XListType: new("map"),
 	}
 
 	req.CRD.Status.StoredVersions = []string{}

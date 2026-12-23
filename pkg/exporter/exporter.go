@@ -18,6 +18,7 @@ package exporter
 import (
 	"os"
 
+	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -55,14 +56,14 @@ func marshalCrd(crd *apiextensions.CustomResourceDefinition) ([]byte, error) {
 	return yamlBytes, nil
 }
 
-func convert(crd *apiextensions.CustomResourceDefinition) (*apiextensionsv1.CustomResourceDefinition, error) {
+func convert(crd *apiextensions.CustomResourceDefinition) (*v1.CustomResourceDefinition, error) {
 	sch := runtime.NewScheme()
 	_ = scheme.AddToScheme(sch)
 	_ = apiextensionsv1.AddToScheme(sch)
 	_ = apiextensionsv1.AddToScheme(sch)
 	_ = apiextensionsv1.RegisterConversions(sch)
 
-	out := &apiextensionsv1.CustomResourceDefinition{}
+	out := &v1.CustomResourceDefinition{}
 	err := sch.Convert(crd, out, nil)
 	if err != nil {
 		return nil, err

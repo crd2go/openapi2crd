@@ -38,7 +38,7 @@ func TestClearPropertiesWithoutExtensions(t *testing.T) {
 		"schema with properties and extensions": {
 			schema: &openapi3.Schema{
 				Properties: map[string]*openapi3.SchemaRef{
-					"prop1": {Value: &openapi3.Schema{Extensions: map[string]interface{}{"x-kubernetes-preserve-unknown-fields": true}}},
+					"prop1": {Value: &openapi3.Schema{Extensions: map[string]any{"x-kubernetes-preserve-unknown-fields": true}}},
 					"prop2": {Value: &openapi3.Schema{}},
 				},
 			},
@@ -58,7 +58,7 @@ func TestClearPropertiesWithoutExtensions(t *testing.T) {
 				Properties: map[string]*openapi3.SchemaRef{
 					"prop1": {Value: &openapi3.Schema{
 						Properties: map[string]*openapi3.SchemaRef{
-							"nestedProp": {Value: &openapi3.Schema{Extensions: map[string]interface{}{"x-kubernetes-preserve-unknown-fields": true}}},
+							"nestedProp": {Value: &openapi3.Schema{Extensions: map[string]any{"x-kubernetes-preserve-unknown-fields": true}}},
 						},
 					}},
 					"prop2": {Value: &openapi3.Schema{}},
@@ -69,21 +69,21 @@ func TestClearPropertiesWithoutExtensions(t *testing.T) {
 		"schema with additionalProperties and extensions": {
 			schema: &openapi3.Schema{
 				AdditionalProperties: openapi3.AdditionalProperties{
-					Schema: &openapi3.SchemaRef{Value: &openapi3.Schema{Extensions: map[string]interface{}{"x-kubernetes-preserve-unknown-fields": true}}},
+					Schema: &openapi3.SchemaRef{Value: &openapi3.Schema{Extensions: map[string]any{"x-kubernetes-preserve-unknown-fields": true}}},
 				},
 			},
 			expectedResult: true,
 		},
 		"schema with items and extensions": {
 			schema: &openapi3.Schema{
-				Items: &openapi3.SchemaRef{Value: &openapi3.Schema{Extensions: map[string]interface{}{"x-kubernetes-preserve-unknown-fields": true}}},
+				Items: &openapi3.SchemaRef{Value: &openapi3.Schema{Extensions: map[string]any{"x-kubernetes-preserve-unknown-fields": true}}},
 			},
 			expectedResult: true,
 		},
 		"schema with allOf and extensions": {
 			schema: &openapi3.Schema{
 				AllOf: []*openapi3.SchemaRef{
-					{Value: &openapi3.Schema{Extensions: map[string]interface{}{"x-kubernetes-preserve-unknown-fields": true}}},
+					{Value: &openapi3.Schema{Extensions: map[string]any{"x-kubernetes-preserve-unknown-fields": true}}},
 				},
 			},
 			expectedResult: true,
@@ -91,7 +91,7 @@ func TestClearPropertiesWithoutExtensions(t *testing.T) {
 		"schema with anyOf and extensions": {
 			schema: &openapi3.Schema{
 				AnyOf: []*openapi3.SchemaRef{
-					{Value: &openapi3.Schema{Extensions: map[string]interface{}{"x-kubernetes-preserve-unknown-fields": true}}},
+					{Value: &openapi3.Schema{Extensions: map[string]any{"x-kubernetes-preserve-unknown-fields": true}}},
 				},
 			},
 			expectedResult: true,
@@ -99,7 +99,7 @@ func TestClearPropertiesWithoutExtensions(t *testing.T) {
 		"schema with oneOf and extensions": {
 			schema: &openapi3.Schema{
 				OneOf: []*openapi3.SchemaRef{
-					{Value: &openapi3.Schema{Extensions: map[string]interface{}{"x-kubernetes-preserve-unknown-fields": true}}},
+					{Value: &openapi3.Schema{Extensions: map[string]any{"x-kubernetes-preserve-unknown-fields": true}}},
 				},
 			},
 			expectedResult: true,
@@ -145,9 +145,7 @@ func TestGeneratorGenerate(t *testing.T) {
 				},
 			},
 			expectedResult: &apiextensions.CustomResourceDefinition{
-				ObjectMeta: v1.ObjectMeta{
-					Name: "examples.test.com",
-				},
+				Name: "examples.test.com",
 				Spec: apiextensions.CustomResourceDefinitionSpec{
 					Group: "test.com",
 					Names: apiextensions.CustomResourceDefinitionNames{

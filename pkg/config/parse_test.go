@@ -20,7 +20,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/crd2go/openapi2crd/pkg/apis/config/v1alpha1"
 )
@@ -40,10 +39,8 @@ spec:
   openapi: []
 `),
 			expectedConfig: &v1alpha1.Config{
-				TypeMeta: metav1.TypeMeta{
-					Kind:       "Config",
-					APIVersion: "atlas2crd.mongodb.com/v1alpha1",
-				},
+				Kind:       "Config",
+				APIVersion: "atlas2crd.mongodb.com/v1alpha1",
 				Spec: v1alpha1.Spec{
 					CRDConfig:          []v1alpha1.CRDConfig{},
 					OpenAPIDefinitions: []v1alpha1.OpenAPIDefinition{},

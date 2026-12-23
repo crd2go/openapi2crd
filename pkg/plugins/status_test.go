@@ -20,7 +20,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	"k8s.io/utils/ptr"
 
 	configv1alpha1 "github.com/crd2go/openapi2crd/pkg/apis/config/v1alpha1"
 	"github.com/crd2go/openapi2crd/pkg/converter"
@@ -83,7 +82,7 @@ func TestStatusProcess(t *testing.T) {
 							},
 						},
 						XListMapKeys: []string{"type"},
-						XListType:    ptr.To("map"),
+						XListType:    new("map"),
 					},
 				},
 			},
@@ -142,7 +141,7 @@ func TestStatusProcess(t *testing.T) {
 							},
 						},
 						XListMapKeys: []string{"type"},
-						XListType:    ptr.To("map"),
+						XListType:    new("map"),
 					},
 				},
 			},

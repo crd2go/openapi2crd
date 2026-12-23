@@ -31,7 +31,7 @@ func (p *AtlasSdkVersionPlugin) Process(req *ExtensionProcessorRequest) error {
 
 	extensions := req.ExtensionsSchema.Properties["spec"].Value.Properties[req.MappingConfig.MajorVersion].Value.Extensions
 	if extensions == nil {
-		extensions = map[string]interface{}{}
+		extensions = map[string]any{}
 	}
 	extensions["x-atlas-sdk-version"] = pkg
 	req.ExtensionsSchema.Properties["spec"].Value.Properties[req.MappingConfig.MajorVersion].Value.Extensions = extensions

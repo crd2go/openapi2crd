@@ -84,9 +84,9 @@ func TestSensitivePropertyProcess(t *testing.T) {
 				},
 			},
 			expectedExtensions: &openapi3.SchemaRef{Value: &openapi3.Schema{
-				Extensions: map[string]interface{}{
-					"x-kubernetes-mapping": map[string]interface{}{
-						"type": map[string]interface{}{
+				Extensions: map[string]any{
+					"x-kubernetes-mapping": map[string]any{
+						"type": map[string]any{
 							"kind":     "Secret",
 							"resource": v1.ResourceSecrets,
 							"version":  "v1",
@@ -94,7 +94,7 @@ func TestSensitivePropertyProcess(t *testing.T) {
 						"nameSelector":      ".name",
 						"propertySelectors": []string{"$.data.#"},
 					},
-					"x-openapi-mapping": map[string]interface{}{
+					"x-openapi-mapping": map[string]any{
 						"property": ".password",
 						"type":     &openapi3.Types{"string"},
 					},
@@ -135,9 +135,9 @@ func TestSensitivePropertyProcess(t *testing.T) {
 				},
 			},
 			expectedExtensions: &openapi3.SchemaRef{Value: &openapi3.Schema{
-				Extensions: map[string]interface{}{
-					"x-kubernetes-mapping": map[string]interface{}{
-						"type": map[string]interface{}{
+				Extensions: map[string]any{
+					"x-kubernetes-mapping": map[string]any{
+						"type": map[string]any{
 							"kind":     "Secret",
 							"resource": v1.ResourceSecrets,
 							"version":  "v1",
@@ -145,7 +145,7 @@ func TestSensitivePropertyProcess(t *testing.T) {
 						"nameSelector":      ".name",
 						"propertySelectors": []string{"$.data.#"},
 					},
-					"x-openapi-mapping": map[string]interface{}{
+					"x-openapi-mapping": map[string]any{
 						"property": ".password",
 						"type":     &openapi3.Types{"string"},
 					},

@@ -19,8 +19,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	apiextensions "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/utils/ptr"
 
 	configv1alpha1 "github.com/crd2go/openapi2crd/pkg/apis/config/v1alpha1"
@@ -49,7 +49,7 @@ func TestExtensionsProcessExactPaths(t *testing.T) {
 				Property: property,
 				PropertyConfig: &configv1alpha1.PropertyMapping{Extensions: []configv1alpha1.Extension{{
 					Property:               test.configPath,
-					XKubernetesValidations: apiextensionsv1.ValidationRules{{Rule: "self > 0"}},
+					XKubernetesValidations: v1.ValidationRules{{Rule: "self > 0"}},
 				}}},
 				Path: test.path,
 			}
@@ -65,13 +65,13 @@ func TestExtensionsProcessExactPaths(t *testing.T) {
 }
 
 func TestExtensionsProcessAppendsAndPreservesRuleFields(t *testing.T) {
-	rule := apiextensionsv1.ValidationRule{
+	rule := v1.ValidationRule{
 		Rule:              "self > 0",
 		Message:           "must be positive",
 		MessageExpression: "'invalid: ' + string(self)",
-		Reason:            ptr.To(apiextensionsv1.FieldValueForbidden),
+		Reason:            ptr.To(v1.FieldValueForbidden),
 		FieldPath:         ".value",
-		OptionalOldSelf:   ptr.To(true),
+		OptionalOldSelf:   new(true),
 	}
 	property := &apiextensions.JSONSchemaProps{
 		XValidations: apiextensions.ValidationRules{{Rule: "existing", Message: "keep me"}},
@@ -80,7 +80,7 @@ func TestExtensionsProcessAppendsAndPreservesRuleFields(t *testing.T) {
 		Property: property,
 		PropertyConfig: &configv1alpha1.PropertyMapping{Extensions: []configv1alpha1.Extension{{
 			Property:               "settings.name",
-			XKubernetesValidations: apiextensionsv1.ValidationRules{rule},
+			XKubernetesValidations: v1.ValidationRules{rule},
 		}}},
 		Path: []string{"$", "settings", "name"},
 	}
@@ -94,7 +94,7 @@ func TestExtensionsProcessAppendsAndPreservesRuleFields(t *testing.T) {
 			MessageExpression: rule.MessageExpression,
 			Reason:            ptr.To(apiextensions.FieldValueForbidden),
 			FieldPath:         rule.FieldPath,
-			OptionalOldSelf:   ptr.To(true),
+			OptionalOldSelf:   new(true),
 		},
 	}, property.XValidations)
 }

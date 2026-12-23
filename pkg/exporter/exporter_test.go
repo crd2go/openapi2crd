@@ -17,16 +17,13 @@ package exporter
 
 import (
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func sampleCRD() *apiextensionsv1.CustomResourceDefinition {
 	crd := apiextensionsv1.CustomResourceDefinition{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "groups.atlas.generated.mongodb.com",
-			Annotations: map[string]string{
-				"api-mappings": "properties:\n  spec:\n    properties:\n      v20250312:\n        x-atlas-sdk-version: go.mongodb.org/atlas-sdk/v20250312005/admin\n",
-			},
+		Name: "groups.atlas.generated.mongodb.com",
+		Annotations: map[string]string{
+			"api-mappings": "properties:\n  spec:\n    properties:\n      v20250312:\n        x-atlas-sdk-version: go.mongodb.org/atlas-sdk/v20250312005/admin\n",
 		},
 		Spec: apiextensionsv1.CustomResourceDefinitionSpec{
 			Group: "atlas.generated.mongodb.com",

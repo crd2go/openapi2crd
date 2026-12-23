@@ -21,8 +21,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/utils/ptr"
 )
 
 func TestConnectionSecretName(t *testing.T) {
@@ -285,9 +283,7 @@ func orgBaseCRDWithParameters(t *testing.T) *apiextensions.CustomResourceDefinit
 	t.Helper()
 
 	return &apiextensions.CustomResourceDefinition{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "groups.atlas.generated.mongodb.com",
-		},
+		Name: "groups.atlas.generated.mongodb.com",
 		Spec: apiextensions.CustomResourceDefinitionSpec{
 			Group: "atlas.generated.mongodb.com",
 			Names: apiextensions.CustomResourceDefinitionNames{
@@ -306,7 +302,7 @@ func orgBaseCRDWithParameters(t *testing.T) *apiextensions.CustomResourceDefinit
 					Storage: true,
 				},
 			},
-			PreserveUnknownFields: ptr.To(false),
+			PreserveUnknownFields: new(false),
 			Validation: &apiextensions.CustomResourceValidation{
 				OpenAPIV3Schema: &apiextensions.JSONSchemaProps{
 					Type:        "object",
@@ -368,7 +364,7 @@ func orgBaseCRDWithParameters(t *testing.T) *apiextensions.CustomResourceDefinit
 										},
 									},
 									XListMapKeys: []string{"type"},
-									XListType:    ptr.To("map"),
+									XListType:    new("map"),
 								},
 							},
 						},
