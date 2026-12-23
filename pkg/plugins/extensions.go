@@ -20,11 +20,11 @@ import (
 	"reflect"
 	"strings"
 
+	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 
 	configv1alpha1 "github.com/crd2go/openapi2crd/pkg/apis/config/v1alpha1"
-	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 )
 
 // Extensions adds configured CEL validations to matching CRD schema properties.

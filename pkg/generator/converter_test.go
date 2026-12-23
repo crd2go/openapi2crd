@@ -21,12 +21,12 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 
 	configv1alpha1 "github.com/crd2go/openapi2crd/pkg/apis/config/v1alpha1"
 	"github.com/crd2go/openapi2crd/pkg/converter"
 	"github.com/crd2go/openapi2crd/pkg/plugins"
-	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 )
 
 func TestGeneratorConvert(t *testing.T) {
